@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ComponentErrorResponseTest {
 
@@ -31,5 +32,6 @@ class ComponentErrorResponseTest {
         assertEquals(
                 List.of("reply(An error occurred while handling the interaction.)", "setEphemeral(true)", "queue"),
                 interaction.calls());
+        assertTrue(interaction.replyCallback().isAcknowledged());
     }
 }

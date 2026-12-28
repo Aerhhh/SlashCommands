@@ -7,13 +7,15 @@ import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInterac
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.interactions.commands.Command;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import net.dv8tion.jda.api.interactions.components.buttons.Button;
-import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.Modal;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.label.Label;
+import net.dv8tion.jda.api.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.components.textinput.TextInput;
+import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.modals.Modal;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -75,10 +77,10 @@ public class ExampleCommands {
                           @SlashOption(description = "User to warn") User user,
                           @SlashOption(description = "Warning message") String warning) {
         event.reply("Warned " + user.getAsMention() + ": " + warning)
-                .addActionRow(
+                .addComponents(ActionRow.of(
                         Button.success("warn_ack_" + user.getId(), "Acknowledge"),
                         Button.danger("warn_appeal_" + user.getId(), "Appeal")
-                ).queue();
+                )).queue();
     }
 
     @SlashCommand(name = "server", group = "config", subcommand = "set", description = "Set a server configuration option", guildOnly = true, requiredPermissions = {"MANAGE_SERVER"})
@@ -126,13 +128,13 @@ public class ExampleCommands {
     @SlashCommand(name = "server", group = "logs", subcommand = "clear", description = "Clear server logs", guildOnly = true, requiredPermissions = {"MANAGE_SERVER"})
     public void serverLogsClear(SlashCommandInteractionEvent event, @SlashOption(description = "Log type to clear", choices = {"moderation", "join_leave", "message_delete", "voice", "all"}) String logType) {
         event.reply("Cleared " + logType + " logs")
-                .addActionRow(
+                .addComponents(ActionRow.of(
                         StringSelectMenu.create("log_clear_confirm")
                                 .setPlaceholder("Confirm log clearing...")
                                 .addOption("Yes, clear " + logType + " logs", "confirm_" + logType, "This action cannot be undone")
                                 .addOption("Cancel", "cancel", "Keep the logs")
                                 .build()
-                ).setEphemeral(true).queue();
+                )).setEphemeral(true).queue();
     }
 
     @SlashCommand(name = "music", group = "queue", subcommand = "add", description = "Add a song to the music queue", guildOnly = true)
@@ -143,11 +145,11 @@ public class ExampleCommands {
         String position = addToFront ? "front" : "end";
 
         event.reply("🎵 Added to " + position + " of queue: `" + query + "`")
-                .addActionRow(
+                .addComponents(ActionRow.of(
                         Button.secondary("queue_view", "View Queue"),
                         Button.primary("play_now", "Play Now"),
                         Button.danger("queue_remove_last", "Remove")
-                ).queue();
+                )).queue();
     }
 
     @SlashCommand(name = "music", group = "queue", subcommand = "remove", description = "Remove a song from the queue", guildOnly = true)
@@ -158,19 +160,19 @@ public class ExampleCommands {
     @SlashCommand(name = "music", group = "queue", subcommand = "clear", description = "Clear the music queue", guildOnly = true)
     public void musicQueueClear(SlashCommandInteractionEvent event) {
         event.reply("🧹 Cleared the music queue")
-                .addActionRow(Button.danger("queue_clear_confirm", "Confirm Clear"))
+                .addComponents(ActionRow.of(Button.danger("queue_clear_confirm", "Confirm Clear")))
                 .setEphemeral(true).queue();
     }
 
     @SlashCommand(name = "music", group = "player", subcommand = "play", description = "Start playing music", guildOnly = true)
     public void musicPlayerPlay(SlashCommandInteractionEvent event) {
         event.reply("▶️ Started playing music")
-                .addActionRow(
+                .addComponents(ActionRow.of(
                         Button.secondary("music_pause", "⏸️"),
                         Button.secondary("music_skip", "⏭️"),
                         Button.secondary("music_stop", "⏹️"),
                         Button.secondary("music_volume", "🔊")
-                ).queue();
+                )).queue();
     }
 
     @SlashCommand(name = "music", group = "player", subcommand = "pause", description = "Pause music playback", guildOnly = true)
@@ -318,26 +320,27 @@ public class ExampleCommands {
 
     @SlashCommand(name = "feedback", description = "Submit feedback to the developers")
     public void feedback(SlashCommandInteractionEvent event) {
-        TextInput subject = TextInput.create("subject", "Subject", TextInputStyle.SHORT)
+        event.replyModal(feedbackModal()).queue();
+    }
+
+    static Modal feedbackModal() {
+        TextInput subject = TextInput.create("subject", TextInputStyle.SHORT)
                 .setPlaceholder("Brief description of your feedback")
                 .setMinLength(1)
                 .setMaxLength(100)
                 .setRequired(true)
                 .build();
 
-        TextInput details = TextInput.create("details", "Details", TextInputStyle.PARAGRAPH)
+        TextInput details = TextInput.create("details", TextInputStyle.PARAGRAPH)
                 .setPlaceholder("Detailed feedback...")
                 .setMinLength(10)
                 .setMaxLength(1000)
                 .setRequired(true)
                 .build();
 
-        Modal modal = Modal.create("feedback_modal", "Submit Feedback")
-                .addActionRow(subject)
-                .addActionRow(details)
+        return Modal.create("feedback_modal", "Submit Feedback")
+                .addComponents(Label.of("Subject", subject), Label.of("Details", details))
                 .build();
-
-        event.replyModal(modal).queue();
     }
 
     @SlashCommand(name = "report", description = "Report a user or issue", guildOnly = true)
@@ -345,33 +348,37 @@ public class ExampleCommands {
         String modalId = user != null ? "user_report_" + user.getId() : "general_report";
         String title = user != null ? "Report User: " + user.getEffectiveName() : "Submit Report";
 
-        TextInput category = TextInput.create("category", "Category", TextInputStyle.SHORT)
+        event.replyModal(reportModal(modalId, title)).queue();
+    }
+
+    static Modal reportModal(String modalId, String title) {
+        TextInput category = TextInput.create("category", TextInputStyle.SHORT)
                 .setPlaceholder("e.g., Harassment, Spam, Inappropriate Content")
                 .setMinLength(3)
                 .setMaxLength(50)
                 .setRequired(true)
                 .build();
 
-        TextInput description = TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
+        TextInput description = TextInput.create("description", TextInputStyle.PARAGRAPH)
                 .setPlaceholder("Please provide details about the issue...")
                 .setMinLength(20)
                 .setMaxLength(2000)
                 .setRequired(true)
                 .build();
 
-        TextInput evidence = TextInput.create("evidence", "Evidence/Links", TextInputStyle.PARAGRAPH)
+        TextInput evidence = TextInput.create("evidence", TextInputStyle.PARAGRAPH)
                 .setPlaceholder("Any evidence, message links, or additional information (optional)")
                 .setMaxLength(500)
                 .setRequired(false)
                 .build();
 
-        Modal modal = Modal.create(modalId, title)
-                .addActionRow(category)
-                .addActionRow(description)
-                .addActionRow(evidence)
+        return Modal.create(modalId, title)
+                .addComponents(
+                        Label.of("Category", category),
+                        Label.of("Description", description),
+                        Label.of("Evidence/Links", evidence)
+                )
                 .build();
-
-        event.replyModal(modal).queue();
     }
 
     // ===============================

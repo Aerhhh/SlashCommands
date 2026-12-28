@@ -42,7 +42,7 @@ class GlobalCommandDiffTest {
     @Test
     @DisplayName("Entry Point commands are preserved and never stale")
     void entryPointCommandsArePreserved() {
-        // JDA has no dedicated enum constant for Entry Point commands (type 4) as of 5.6.1, so
+        // JDA has no dedicated enum constant for Entry Point commands (type 4) as of 6.8.0, so
         // they surface as UNKNOWN. The diff must preserve them either way.
         GlobalCommandDiff diff = GlobalCommandDiff.compute(
                 List.of(new ExistingCommand("1", "launch", Command.Type.UNKNOWN)),

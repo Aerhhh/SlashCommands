@@ -34,14 +34,14 @@ import java.lang.annotation.Target;
  * }</pre>
  *
  * @see net.dv8tion.jda.api.events.interaction.ModalInteractionEvent
- * @see net.dv8tion.jda.api.interactions.modals.Modal
+ * @see net.dv8tion.jda.api.modals.Modal
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface SlashModalHandler {
     /**
      * The modal ID to handle.
-     * This should match the ID used when creating the modal with {@link net.dv8tion.jda.api.interactions.modals.Modal#create(String, String)}.
+     * This should match the ID used when creating the modal with {@link net.dv8tion.jda.api.modals.Modal#create(String, String)}.
      *
      * @return the modal ID to match against
      */
