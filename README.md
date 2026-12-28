@@ -11,14 +11,18 @@ This package is available through GitHub Packages. For the most up-to-date insta
 <dependency>
     <groupId>net.aerh</groupId>
     <artifactId>slashcommands</artifactId>
-    <version>VERSION</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
-****Gradle:**
+**Gradle:**
 ```gradle
-implementation 'net.aerh:slashcommands:VERSION'
+implementation 'net.aerh:slashcommands:2.0.0'
 ```
+
+## Upgrading from 1.x
+
+SlashCommands 2.0.0 requires JDA 6 (this release builds against JDA 6.8.0). Update callers using JDA components to import them from `net.dv8tion.jda.api.components.*`, create message rows with `addComponents(ActionRow.of(...))`, and build modal fields with `TextInput.create(id, style)` wrapped in `Label.of(label, input)`. Component custom IDs are now read with `getCustomId()` rather than `getId()`; `Modal` is now in `net.dv8tion.jda.api.modals`.
 
 ## Features
 
@@ -167,10 +171,10 @@ public void giveItem(SlashCommandInteractionEvent event, @SlashOption(name = "it
 @SlashCommand(name = "vote", description = "Create a vote")
 public void vote(SlashCommandInteractionEvent event) {
     event.reply("Vote now!")
-        .addActionRow(
+        .addComponents(ActionRow.of(
             Button.success("vote_yes", "Yes"),
             Button.danger("vote_no", "No")
-        ).queue();
+        )).queue();
 }
 
 @SlashComponentHandler(id = "vote_yes")
@@ -196,8 +200,10 @@ Show modal:
 @SlashCommand(name = "feedback", description = "Give feedback")
 public void feedback(SlashCommandInteractionEvent event) {
     Modal modal = Modal.create("feedback_form", "Feedback")
-        .addActionRow(TextInput.create("subject", "Subject", TextInputStyle.SHORT).build())
-        .addActionRow(TextInput.create("message", "Message", TextInputStyle.PARAGRAPH).build())
+        .addComponents(
+            Label.of("Subject", TextInput.create("subject", TextInputStyle.SHORT).build()),
+            Label.of("Message", TextInput.create("message", TextInputStyle.PARAGRAPH).build())
+        )
         .build();
     event.replyModal(modal).queue();
 }

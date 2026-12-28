@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModalErrorResponseTest {
 
@@ -31,5 +32,6 @@ class ModalErrorResponseTest {
         assertEquals(
                 List.of("reply(An error occurred while handling the modal submission.)", "setEphemeral(true)", "queue"),
                 interaction.calls());
+        assertTrue(interaction.replyCallback().isAcknowledged());
     }
 }

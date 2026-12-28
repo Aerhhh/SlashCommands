@@ -18,7 +18,7 @@ import java.util.List;
  */
 final class RecordingInteraction {
     private final List<String> calls = new ArrayList<>();
-    private final boolean acknowledged;
+    private boolean acknowledged;
 
     RecordingInteraction(boolean acknowledged) {
         this.acknowledged = acknowledged;
@@ -65,6 +65,8 @@ final class RecordingInteraction {
         InvocationHandler handler = (proxyInstance, method, args) -> switch (method.getName()) {
             case "queue" -> {
                 calls.add("queue");
+                // JDA 6.8 acknowledges a callback only after it has been validated and queued.
+                acknowledged = true;
                 yield null;
             }
             case "toString" -> "Recording" + type.getSimpleName();
